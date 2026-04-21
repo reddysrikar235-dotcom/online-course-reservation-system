@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CourseHub — Catalog</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05070f;--surface:#0d1021;--surface2:#131628;--surface3:#191e35;
+  --border:#1e2238;--border2:#252a45;
+  --accent:#5c6ef8;--accent2:#f85c8a;--accent3:#5cf8c8;--accent4:#f8c85c;
+  --text:#edf0ff;--muted:#6b7199;--muted2:#8b91b8;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:15px;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(92,110,248,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(92,110,248,.04) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0}
+nav{position:sticky;top:0;z-index:200;display:flex;align-items:center;padding:0 40px;height:62px;background:rgba(5,7,15,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.nav-logo{font-family:'Clash Display',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:8px;margin-right:40px;color:var(--text);text-decoration:none}
+.nav-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.nav-links{display:flex;gap:4px;flex:1}
+.nav-link{padding:7px 14px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;border:none;background:none;display:flex;align-items:center;gap:6px;font-family:'Cabinet Grotesk',sans-serif}
+.nav-link:hover{background:var(--surface2);color:var(--text)}
+.nav-link.active{background:var(--surface2);color:var(--text)}
+.nbadge{background:var(--accent3);color:#05070f;font-size:10px;font-weight:700;padding:1px 6px;border-radius:100px;min-width:18px;text-align:center}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.nav-user{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;background:var(--surface2);border:1px solid var(--border);border-radius:100px;cursor:pointer;transition:all .2s}
+.nav-user:hover{border-color:var(--border2)}
+.nav-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.nav-uname{font-size:13px;font-weight:500}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Cabinet Grotesk',sans-serif;transition:all .2s}
+.logout-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+.page{display:none;animation:fadeIn .35s ease both}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* CATALOG */
+.hero{padding:52px 40px 32px;position:relative;overflow:hidden}
+.hero-glow{position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:700px;height:400px;background:radial-gradient(ellipse,rgba(92,110,248,.18) 0%,transparent 65%);pointer-events:none}
+.hero-greeting{font-size:13px;color:var(--muted2);margin-bottom:10px;letter-spacing:.04em}
+.hero-greeting span{color:var(--accent3);font-weight:700}
+h1{font-family:'Clash Display',sans-serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin-bottom:12px}
+h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--muted2);font-size:16px;max-width:480px;line-height:1.6}
+.stats-ribbon{display:flex;border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:28px 40px}
+.stat-cell{flex:1;padding:18px 22px;border-right:1px solid var(--border);background:var(--surface)}
+.stat-cell:last-child{border-right:none}
+.stat-num{font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.5px}
+.stat-label{font-size:12px;color:var(--muted);margin-top:2px}
+.stat-delta{font-size:11px;color:var(--accent3);margin-top:4px}
+.toolbar{display:flex;gap:10px;align-items:center;padding:0 40px 24px;flex-wrap:wrap}
+.search-box{flex:1;min-width:200px;position:relative}
+.search-box input{width:100%;background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:14px;padding:10px 16px 10px 38px;border-radius:10px;outline:none;transition:border-color .2s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box input::placeholder{color:var(--muted)}
+.search-box .si{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1.5px solid var(--border);color:var(--muted);padding:7px 15px;border-radius:100px;font-size:13px;cursor:pointer;transition:all .2s;user-select:none;font-family:'Cabinet Grotesk',sans-serif;font-weight:500;white-space:nowrap}
+.chip:hover{border-color:var(--border2);color:var(--text)}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.sort-sel{background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:13px;padding:9px 14px;border-radius:10px;outline:none;cursor:pointer;appearance:none}
+.sort-sel:focus{border-color:var(--accent)}
+.catalog-body{padding:0 40px 80px}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px}
+.course-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:22px;cursor:pointer;transition:all .28s;position:relative;overflow:hidden}
+.course-card::after{content:'';position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 0%,rgba(92,110,248,.12),transparent 70%);transition:opacity .28s;pointer-events:none}
+.course-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 20px 48px rgba(0,0,0,.4)}
+.course-card:hover::after{opacity:1}
+.course-card.in-cart{border-color:var(--accent3);background:rgba(92,248,200,.04)}
+.course-card.in-cart::after{background:radial-gradient(ellipse at 50% 0%,rgba(92,248,200,.08),transparent 70%);opacity:1}
+.course-card.enrolled{border-color:var(--accent4);background:rgba(248,200,92,.04)}
+.card-check{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transform:scale(0);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.course-card.in-cart .card-check{transform:scale(1);background:var(--accent3);color:#05070f}
+.course-card.enrolled .card-check{transform:scale(1);background:var(--accent4);color:#05070f}
+.cat-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:100px;margin-bottom:14px}
+.pill-cs{background:rgba(92,110,248,.15);color:#8b9cf9}
+.pill-ds{background:rgba(92,248,200,.15);color:#5cf8c8}
+.pill-web{background:rgba(248,92,138,.15);color:#f89bbb}
+.pill-math{background:rgba(248,200,92,.15);color:#f8d08a}
+.pill-ai{background:rgba(92,248,248,.15);color:#5cf0f8}
+.card-title{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;line-height:1.3;margin-bottom:5px}
+.card-instructor{color:var(--muted);font-size:12px;margin-bottom:12px}
+.card-meta{display:flex;gap:12px;font-size:12px;color:var(--muted2);margin-bottom:14px;flex-wrap:wrap}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.card-credits{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700}
+.card-credits small{font-size:11px;color:var(--muted);font-family:'Cabinet Grotesk',sans-serif;font-weight:400}
+.add-btn{padding:8px 18px;border-radius:8px;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;border:1.5px solid var(--border2);background:transparent;color:var(--text)}
+.add-btn:hover{background:var(--accent);border-color:var(--accent)}
+.course-card.in-cart .add-btn{background:rgba(92,248,200,.1);border-color:var(--accent3);color:var(--accent3)}
+.course-card.enrolled .add-btn{background:rgba(248,200,92,.1);border-color:var(--accent4);color:var(--accent4);cursor:default}
+.seats-bar{margin-top:14px;height:3px;background:var(--border);border-radius:4px;overflow:hidden}
+.seats-fill{height:100%;border-radius:4px;transition:width .6s}
+
+/* CART FAB */
+.cart-fab{position:fixed;bottom:32px;right:32px;z-index:300;background:var(--accent);border:none;color:#fff;width:56px;height:56px;border-radius:50%;font-size:22px;cursor:pointer;box-shadow:0 8px 32px rgba(92,110,248,.5);transition:all .2s;display:flex;align-items:center;justify-content:center}
+.cart-fab:hover{transform:scale(1.08);background:#6d7ef9}
+.fab-badge{position:absolute;top:-4px;right:-4px;background:var(--accent2);color:#fff;font-size:10px;font-weight:700;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);transform:scale(0);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.fab-badge.show{transform:scale(1)}
+.drawer-overlay{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+.drawer-overlay.open{opacity:1;pointer-events:all}
+.drawer{position:fixed;right:0;top:0;bottom:0;z-index:401;width:420px;max-width:96vw;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{padding:22px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.drawer-head h3{font-family:'Clash Display',sans-serif;font-size:17px;font-weight:700}
+.drawer-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px;transition:color .2s}
+.drawer-close:hover{color:var(--text)}
+.drawer-body{flex:1;overflow-y:auto;padding:18px 24px}
+.drawer-empty{text-align:center;padding:60px 0;color:var(--muted)}
+.drawer-empty-icon{font-size:48px;margin-bottom:14px;opacity:.4}
+.cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);animation:slideIn .25s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.cart-item:last-child{border-bottom:none}
+.ci-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:var(--surface2)}
+.ci-info{flex:1}
+.ci-title{font-size:13px;font-weight:600;line-height:1.4;margin-bottom:3px}
+.ci-meta{font-size:11px;color:var(--muted);display:flex;gap:10px}
+.ci-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 4px;flex-shrink:0;transition:color .2s;align-self:center}
+.ci-remove:hover{color:var(--accent2)}
+.drawer-foot{padding:20px 24px;border-top:1px solid var(--border);flex-shrink:0;background:var(--surface2)}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}
+.sum-row.total{color:var(--text);font-weight:700;font-size:15px;border-top:1px solid var(--border);padding-top:10px;margin-top:4px}
+.sum-row.total span:last-child{color:var(--accent);font-family:'Clash Display',sans-serif;font-size:17px}
+.checkout-btn{width:100%;margin-top:14px;background:var(--accent);border:none;color:#fff;font-family:'Clash Display',sans-serif;font-size:15px;font-weight:700;padding:14px;border-radius:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.checkout-btn:hover{background:#6d7ef9;transform:translateY(-1px);box-shadow:0 10px 28px rgba(92,110,248,.3)}
+.checkout-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* MY COURSES */
+.my-page{padding:40px}
+.my-header{margin-bottom:32px}
+.my-header h2{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;letter-spacing:-.8px;margin-bottom:6px}
+.my-header p{color:var(--muted);font-size:14px}
+.credit-cards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:32px}
+.cc{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:20px;transition:border-color .2s}
+.cc:hover{border-color:var(--border2)}
+.cc-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.cc-val{font-family:'Clash Display',sans-serif;font-size:32px;font-weight:700;letter-spacing:-1px}
+.cc-sub{font-size:12px;color:var(--muted2);margin-top:4px}
+.reg-list{display:flex;flex-direction:column;gap:18px}
+.reg-card{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .2s}
+.reg-card:hover{border-color:var(--border2)}
+.reg-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.reg-id-text{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:700}
+.reg-date-text{font-size:12px;color:var(--muted)}
+.reg-badge{padding:4px 12px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(92,248,200,.15);color:var(--accent3)}
+.reg-courses-list{padding:14px 22px}
+.rc-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.rc-row:last-child{border-bottom:none}
+.rc-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rc-icon{font-size:18px;flex-shrink:0}
+.rc-title{font-size:14px;font-weight:500;flex:1}
+.rc-credits{font-size:12px;color:var(--muted);margin-right:6px}
+.rc-fee{font-size:13px;font-weight:700;color:var(--accent3);white-space:nowrap}
+.reg-foot{padding:12px 22px;background:var(--surface2);border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:13px}
+.reg-foot strong{color:var(--accent);font-family:'Clash Display',sans-serif}
+.empty-state{text-align:center;padding:80px 40px;color:var(--muted);border:1.5px dashed var(--border);border-radius:16px}
+.empty-icon{font-size:52px;margin-bottom:16px;opacity:.5}
+.empty-state h3{font-family:'Clash Display',sans-serif;font-size:20px;color:var(--text);margin-bottom:8px}
+.empty-state p{font-size:14px;line-height:1.6;max-width:320px;margin:0 auto 20px}
+.goto-cat{background:var(--accent);border:none;color:#fff;font-family:'Clash Display',sans-serif;font-size:14px;font-weight:600;padding:11px 24px;border-radius:10px;cursor:pointer;transition:all .2s}
+.goto-cat:hover{background:#6d7ef9}
+
+/* PROFILE */
+.profile-page{padding:40px}
+.profile-banner{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1.5px solid var(--border);border-radius:20px;padding:32px;display:flex;align-items:center;gap:24px;margin-bottom:28px;position:relative;overflow:hidden}
+.profile-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(92,110,248,.2),transparent 70%)}
+.p-avatar{width:72px;height:72px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;color:#fff}
+.p-info h2{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px}
+.p-id-text{color:var(--accent);font-size:13px;font-weight:700;margin-bottom:8px}
+.p-tags{display:flex;gap:8px;flex-wrap:wrap}
+.p-tag{background:var(--surface3);border:1px solid var(--border2);color:var(--muted2);font-size:12px;padding:4px 12px;border-radius:100px}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.prof-section{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:22px}
+.s-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.d-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+.d-row:last-child{border-bottom:none}
+.d-row span:first-child{color:var(--muted)}
+.d-row span:last-child{font-weight:500}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.75);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;transform:scale(.95) translateY(20px);transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.modal-overlay.open .modal{transform:scale(1) translateY(0)}
+.modal-head{padding:24px 28px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.m-icon{width:46px;height:46px;border-radius:14px;flex-shrink:0;background:linear-gradient(135deg,rgba(92,110,248,.2),rgba(248,92,138,.1));border:1px solid rgba(92,110,248,.3);display:flex;align-items:center;justify-content:center;font-size:22px}
+.modal-head-info h3{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;margin-bottom:3px}
+.modal-head-info p{font-size:13px;color:var(--muted)}
+.modal-body{padding:22px 28px}
+.mci{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.mci-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);flex-shrink:0}
+.mci-icon{font-size:16px}
+.mci-title{flex:1;font-size:13px;font-weight:500}
+.mci-cr{font-size:11px;color:var(--muted)}
+.mci-fee{font-size:13px;font-weight:700;color:var(--accent3)}
+.modal-total{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+.mt-label{font-size:13px;color:var(--muted)}
+.mt-value{font-family:'Clash Display',sans-serif;font-size:20px;font-weight:700;color:var(--accent)}
+.mf-sep{border-top:1px solid var(--border);padding-top:18px;margin-top:18px}
+.mf-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.mf-group{margin-bottom:12px}
+.mf-group label{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.mf-group input,.mf-group select{width:100%;background:var(--bg);border:1.5px solid var(--border2);color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:14px;padding:10px 14px;border-radius:8px;outline:none;transition:border-color .2s;appearance:none}
+.mf-group input:focus,.mf-group select:focus{border-color:var(--accent)}
+.mf-group input::placeholder{color:var(--muted)}
+.mf-group input[readonly]{opacity:.6;cursor:not-allowed}
+.mf-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mf-err{font-size:11px;color:var(--accent2);margin-top:4px}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.btn-cancel{flex:1;background:var(--surface2);border:1.5px solid var(--border2);color:var(--muted2);font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:600;padding:12px;border-radius:10px;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{color:var(--text);border-color:var(--border)}
+.btn-confirm{flex:2;background:var(--accent);border:none;color:#fff;font-family:'Clash Display',sans-serif;font-size:15px;font-weight:700;padding:12px;border-radius:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-confirm:hover{background:#6d7ef9}
+.btn-confirm:disabled{opacity:.4;cursor:not-allowed}
+.success-body{text-align:center;padding:40px 28px}
+.success-anim{font-size:60px;animation:bounce .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes bounce{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.success-body h2{font-family:'Clash Display',sans-serif;font-size:24px;font-weight:700;margin:16px 0 8px;letter-spacing:-.5px}
+.success-body p{color:var(--muted);font-size:14px;line-height:1.6}
+.reg-ref-pill{font-family:'Clash Display',sans-serif;font-size:13px;background:var(--bg);border:1px solid var(--border);padding:8px 18px;border-radius:100px;display:inline-block;margin:12px 0 20px;color:var(--accent);letter-spacing:.04em}
+.success-course-list{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px 18px;text-align:left;margin-bottom:24px}
+.scl-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.scl-row:last-child{border-bottom:none}
+.success-nav-btn{background:var(--accent3);border:none;color:#05070f;font-family:'Clash Display',sans-serif;font-size:14px;font-weight:700;padding:12px 28px;border-radius:10px;cursor:pointer;transition:all .2s}
+.success-nav-btn:hover{opacity:.85}
+
+/* spinner + toast */
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface);border:1.5px solid var(--border2);padding:12px 22px;border-radius:12px;font-size:14px;font-weight:500;opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);z-index:600;white-space:nowrap;display:flex;align-items:center;gap:8px;box-shadow:0 16px 48px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-color:var(--accent3);color:var(--accent3)}
+.toast.error{border-color:var(--accent2);color:var(--accent2)}
+.toast.info{border-color:var(--accent);color:#9aa5f9}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+@media(max-width:720px){
+  nav{padding:0 16px}
+  .hero,.catalog-body,.my-page,.profile-page{padding-left:16px;padding-right:16px}
+  .stats-ribbon{margin:20px 16px;flex-direction:column}
+  .stat-cell{border-right:none;border-bottom:1px solid var(--border)}
+  .toolbar{padding:0 16px 20px}
+  .profile-grid{grid-template-columns:1fr}
+  .drawer{width:100%;border-left:none;border-top:1px solid var(--border);border-radius:20px 20px 0 0;top:auto;height:88vh}
+  .mf-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#"><div class="dot"></div>CourseHub</a>
+  <div class="nav-links">
+    <button class="nav-link active" id="navCatalog" onclick="showPage('catalog')">📚 Catalog</button>
+    <button class="nav-link" id="navMycourses" onclick="showPage('mycourses')">
+      🎓 My Courses
+      <span class="nbadge" id="enrollBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-link" id="navProfile" onclick="showPage('profile')">👤 Profile</button>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user" onclick="showPage('profile')">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span class="nav-uname" id="navUname">…</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Sign out</button>
+  </div>
+</nav>
+
+<!-- CATALOG -->
+<div class="page active" id="pageCatalog">
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-greeting">Good day, <span id="heroName">Student</span> 👋</div>
+    <h1>Find your next<br><em>great course.</em></h1>
+    <p class="hero-sub">Browse the full catalogue, check live seat counts, and register instantly.</p>
+  </div>
+  <div class="stats-ribbon">
+    <div class="stat-cell"><div class="stat-num">12</div><div class="stat-label">Available Courses</div><div class="stat-delta">↑ 4 added this semester</div></div>
+    <div class="stat-cell"><div class="stat-num" id="stSeats">—</div><div class="stat-label">Open Seats</div><div class="stat-delta">Across all courses</div></div>
+    <div class="stat-cell"><div class="stat-num" id="stEnrolled">0</div><div class="stat-label">Your Registrations</div><div class="stat-delta" id="stSub">Get started below</div></div>
+    <div class="stat-cell"><div class="stat-num" id="stCredits">0</div><div class="stat-label">Credits Earned</div><div class="stat-delta">Max 24 per semester</div></div>
+  </div>
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="si">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search courses or instructors…" oninput="filterCourses()"/>
+    </div>
+    <div class="chip-row" id="chipRow">
+      <div class="chip active" data-cat="all" onclick="selectChip(this)">All</div>
+      <div class="chip" data-cat="cs" onclick="selectChip(this)">CS</div>
+      <div class="chip" data-cat="ds" onclick="selectChip(this)">Data Science</div>
+      <div class="chip" data-cat="web" onclick="selectChip(this)">Web Dev</div>
+      <div class="chip" data-cat="math" onclick="selectChip(this)">Math</div>
+      <div class="chip" data-cat="ai" onclick="selectChip(this)">AI / ML</div>
+    </div>
+    <select class="sort-sel" id="sortSel" onchange="filterCourses()">
+      <option value="">Sort: Default</option>
+      <option value="credits_hi">Credits ↓</option>
+      <option value="credits_lo">Credits ↑</option>
+      <option value="seats_hi">Most Seats</option>
+      <option value="fee_lo">Fee ↑</option>
+    </select>
+  </div>
+  <div class="catalog-body"><div class="course-grid" id="courseGrid"></div></div>
+</div>
+
+<!-- MY COURSES -->
+<div class="page" id="pageMycourses">
+  <div class="my-page">
+    <div class="my-header">
+      <h2>My Courses</h2>
+      <p id="mySubtitle">Your registered courses this semester</p>
+    </div>
+    <div class="credit-cards-row" id="creditCardsRow"></div>
+    <div class="reg-list" id="regListEl"></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="page" id="pageProfile">
+  <div class="profile-page">
+    <div class="profile-banner">
+      <div class="p-avatar" id="pAvatar">?</div>
+      <div class="p-info">
+        <h2 id="pName">—</h2>
+        <div class="p-id-text" id="pId">—</div>
+        <div class="p-tags">
+          <span class="p-tag" id="pDept">—</span>
+          <span class="p-tag" id="pYear">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="profile-grid">
+      <div class="prof-section">
+        <div class="s-label">Account Details</div>
+        <div class="d-row"><span>Full Name</span><span id="pdName">—</span></div>
+        <div class="d-row"><span>Email</span><span id="pdEmail">—</span></div>
+        <div class="d-row"><span>Student ID</span><span id="pdSid">—</span></div>
+        <div class="d-row"><span>Department</span><span id="pdDept">—</span></div>
+        <div class="d-row"><span>Year</span><span id="pdYear">—</span></div>
+      </div>
+      <div class="prof-section">
+        <div class="s-label">Academic Summary</div>
+        <div class="d-row"><span>Registrations</span><span id="pdRegs">0</span></div>
+        <div class="d-row"><span>Courses Enrolled</span><span id="pdCourses">0</span></div>
+        <div class="d-row"><span>Credits Earned</span><span id="pdCredits">0</span></div>
+        <div class="d-row"><span>Total Fees Paid</span><span id="pdFees">₹0</span></div>
+        <div class="d-row"><span>Member Since</span><span id="pdSince">—</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART FAB -->
+<button class="cart-fab" onclick="openDrawer()" id="cartFab" style="display:none">
+  🛒<span class="fab-badge" id="fabBadge">0</span>
+</button>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Cart <span id="dCount" style="color:var(--muted);font-size:13px;font-weight:400"></span></h3>
+    <button class="drawer-close" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <div class="drawer-empty" id="dEmpty"><div class="drawer-empty-icon">🛒</div><div>No courses added yet.<br>Click <strong>+ Add</strong> on any course.</div></div>
+    <div id="dItems"></div>
+  </div>
+  <div class="drawer-foot" id="dFoot" style="display:none">
+    <div class="sum-row"><span>Courses</span><span id="dSC">0</span></div>
+    <div class="sum-row"><span>Credits</span><span id="dSCr">0</span></div>
+    <div class="sum-row total"><span>Semester Fee</span><span id="dSF">₹0</span></div>
+    <button class="checkout-btn" onclick="openRegModal()">Proceed to Register →</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="mOverlay">
+  <div class="modal" id="mContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const COURSES=[
+  {id:1,title:"Data Structures & Algorithms",instructor:"Dr. Priya Nair",cat:"cs",credits:4,seats:60,filled:38,fee:4800,duration:"16 wks",level:"Core",icon:"🌳"},
+  {id:2,title:"Machine Learning Fundamentals",instructor:"Prof. Rahul Verma",cat:"ai",credits:4,seats:45,filled:44,fee:5500,duration:"16 wks",level:"Elective",icon:"🤖"},
+  {id:3,title:"Database Management Systems",instructor:"Dr. Anita Singh",cat:"cs",credits:3,seats:70,filled:51,fee:3800,duration:"14 wks",level:"Core",icon:"🗄️"},
+  {id:4,title:"React & Modern Web Dev",instructor:"Prof. Karan Mehta",cat:"web",credits:3,seats:50,filled:29,fee:3500,duration:"12 wks",level:"Elective",icon:"⚛️"},
+  {id:5,title:"Data Analysis with Python",instructor:"Dr. Sonal Gupta",cat:"ds",credits:3,seats:55,filled:33,fee:4200,duration:"14 wks",level:"Elective",icon:"🐍"},
+  {id:6,title:"Discrete Mathematics",instructor:"Prof. R.K. Sharma",cat:"math",credits:4,seats:80,filled:45,fee:3200,duration:"16 wks",level:"Core",icon:"🔢"},
+  {id:7,title:"Computer Networks",instructor:"Dr. Meena Patel",cat:"cs",credits:3,seats:60,filled:27,fee:3800,duration:"14 wks",level:"Core",icon:"🌐"},
+  {id:8,title:"Deep Learning & Neural Nets",instructor:"Prof. Aditya Rao",cat:"ai",credits:4,seats:40,filled:38,fee:6000,duration:"16 wks",level:"Advanced",icon:"🧠"},
+  {id:9,title:"Full-Stack Web Development",instructor:"Dr. Pooja Jain",cat:"web",credits:4,seats:50,filled:20,fee:4500,duration:"16 wks",level:"Elective",icon:"💻"},
+  {id:10,title:"Statistical Methods",instructor:"Prof. N. Krishnan",cat:"math",credits:3,seats:65,filled:40,fee:3000,duration:"14 wks",level:"Core",icon:"📊"},
+  {id:11,title:"Big Data Engineering",instructor:"Dr. Suresh Kumar",cat:"ds",credits:4,seats:45,filled:22,fee:5200,duration:"16 wks",level:"Advanced",icon:"🏭"},
+  {id:12,title:"Operating Systems",instructor:"Prof. Deepa Nair",cat:"cs",credits:4,seats:75,filled:60,fee:4000,duration:"16 wks",level:"Core",icon:"⚙️"},
+];
+const CC={cs:"pill-cs",ds:"pill-ds",web:"pill-web",math:"pill-math",ai:"pill-ai"};
+const CL={cs:"CS",ds:"Data Sci",web:"Web Dev",math:"Math",ai:"AI/ML"};
+const CA={cs:"#8b9cf9",ds:"#5cf8c8",web:"#f89bbb",math:"#f8d08a",ai:"#5cf0f8"};
+
+let cart=[];
+let activeCat="all";
+let session=null;
+
+// ── SESSION ──
+function loadSession(){
+  const s=localStorage.getItem('ch_session');
+  if(!s){window.location.href='login.html';return;}
+  session=JSON.parse(s);
+  const students=JSON.parse(localStorage.getItem('ch_students')||'{}');
+  if(students[session.student_id])session={...session,...students[session.student_id],student_id:session.student_id};
+  if(!session.registrations)session.registrations=[];
+  applySession();
+}
+
+function applySession(){
+  const init=session.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('navAvatar').textContent=init;
+  document.getElementById('navUname').textContent=session.name.split(' ')[0];
+  document.getElementById('heroName').textContent=session.name.split(' ')[0];
+  refreshStats();
+}
+
+function doLogout(){localStorage.removeItem('ch_session');window.location.href='login.html';}
+
+// ── PAGES ──
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(el=>el.classList.remove('active'));
+  const pid='page'+p.charAt(0).toUpperCase()+p.slice(1);
+  const nid='nav'+p.charAt(0).toUpperCase()+p.slice(1);
+  document.getElementById(pid).classList.add('active');
+  document.getElementById(nid).classList.add('active');
+  if(p==='mycourses')renderMyCourses();
+  if(p==='profile')renderProfile();
+  closeDrawer();
+}
+
+// ── STATS ──
+function refreshStats(){
+  const regs=session.registrations||[];
+  const totalSeats=COURSES.reduce((a,c)=>a+Math.max(0,c.seats-c.filled),0);
+  const totalCourses=regs.reduce((a,r)=>a+r.courses.length,0);
+  const totalCredits=regs.reduce((a,r)=>a+r.courses.reduce((b,c)=>b+c.credits,0),0);
+  document.getElementById('stSeats').textContent=totalSeats;
+  document.getElementById('stEnrolled').textContent=totalCourses;
+  document.getElementById('stCredits').textContent=totalCredits;
+  document.getElementById('stSub').textContent=totalCourses>0?totalCredits+' credits total':'Get started below';
+  const eb=document.getElementById('enrollBadge');
+  eb.textContent=totalCourses;
+  eb.style.display=totalCourses>0?'':'none';
+}
+
+// ── CATALOG ──
+function getEnrolledIds(){return (session.registrations||[]).flatMap(r=>r.courses.map(c=>c.id))}
+
+function filterCourses(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const sort=document.getElementById('sortSel').value;
+  let list=COURSES.filter(c=>(activeCat==='all'||c.cat===activeCat)&&(!q||c.title.toLowerCase().includes(q)||c.instructor.toLowerCase().includes(q)));
+  if(sort==='credits_hi')list.sort((a,b)=>b.credits-a.credits);
+  else if(sort==='credits_lo')list.sort((a,b)=>a.credits-b.credits);
+  else if(sort==='seats_hi')list.sort((a,b)=>(b.seats-b.filled)-(a.seats-a.filled));
+  else if(sort==='fee_lo')list.sort((a,b)=>a.fee-b.fee);
+  renderGrid(list);
+}
+
+function renderGrid(list){
+  const grid=document.getElementById('courseGrid');
+  const eIds=getEnrolledIds();
+  if(!list.length){grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px;color:var(--muted)"><div style="font-size:40px;margin-bottom:12px">🔍</div><div>No courses match your search.</div></div>';return;}
+  grid.innerHTML=list.map(c=>{
+    const left=Math.max(0,c.seats-c.filled);
+    const pct=Math.round(c.filled/c.seats*100);
+    const fc=pct>=90?'#f85c8a':pct>=70?'#f8c85c':'#5cf8c8';
+    const inCart=cart.includes(c.id);
+    const enrolled=eIds.includes(c.id);
+    const cls='course-card'+(inCart?' in-cart':enrolled?' enrolled':'');
+    const btnLabel=enrolled?'✓ Enrolled':inCart?'✕ Remove':'+ Add';
+    return `<div class="${cls}" id="card-${c.id}">
+      <div class="card-check">${enrolled?'★':'✓'}</div>
+      <div class="cat-pill ${CC[c.cat]}">${CL[c.cat]}</div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-instructor">${c.icon} ${c.instructor}</div>
+      <div class="card-meta"><span>⏱ ${c.duration}</span><span>📌 ${c.level}</span><span>${left>0?'💺 '+left+' left':'🔴 Full'}</span></div>
+      <div class="card-footer">
+        <div class="card-credits">${c.credits}<small> credits</small></div>
+        <button class="add-btn" onclick="toggleCart(${c.id},event)">${btnLabel}</button>
+      </div>
+      <div class="seats-bar"><div class="seats-fill" style="width:${pct}%;background:${fc}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function selectChip(el){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');activeCat=el.dataset.cat;filterCourses();
+}
+
+function toggleCart(id,e){
+  if(e)e.stopPropagation();
+  if(getEnrolledIds().includes(id)){showToast('Already registered for this course','info');return;}
+  if(cart.includes(id)){cart=cart.filter(x=>x!==id);}
+  else{
+    if(cart.length>=6){showToast('Max 6 courses per cart','error');return;}
+    cart.push(id);showToast('Course added to cart','success');
+  }
+  updateCartUI();filterCourses();
+}
+
+function updateCartUI(){
+  const n=cart.length;
+  document.getElementById('fabBadge').textContent=n;
+  document.getElementById('fabBadge').className='fab-badge'+(n?'  show':'');
+  // force reflow for animation
+  void document.getElementById('fabBadge').offsetWidth;
+  document.getElementById('fabBadge').className='fab-badge'+(n?' show':'');
+  document.getElementById('cartFab').style.display=n?'':'none';
+  document.getElementById('dCount').textContent=n?`(${n} courses)`:'';
+  renderDrawer();
+}
+
+function renderDrawer(){
+  const items=COURSES.filter(c=>cart.includes(c.id));
+  const empty=document.getElementById('dEmpty');
+  const itemsEl=document.getElementById('dItems');
+  const foot=document.getElementById('dFoot');
+  if(!items.length){empty.style.display='';itemsEl.style.display='none';foot.style.display='none';return;}
+  empty.style.display='none';itemsEl.style.display='';foot.style.display='';
+  itemsEl.innerHTML=items.map(c=>`
+    <div class="cart-item">
+      <div class="ci-icon">${c.icon}</div>
+      <div class="ci-info">
+        <div class="ci-title">${c.title}</div>
+        <div class="ci-meta"><span>${c.credits} credits</span><span>₹${c.fee.toLocaleString()}</span></div>
+      </div>
+      <button class="ci-remove" onclick="toggleCart(${c.id})" title="Remove">✕</button>
+    </div>`).join('');
+  const tc=items.reduce((a,c)=>a+c.credits,0);
+  const tf=items.reduce((a,c)=>a+c.fee,0);
+  document.getElementById('dSC').textContent=items.length;
+  document.getElementById('dSCr').textContent=tc;
+  document.getElementById('dSF').textContent='₹'+tf.toLocaleString();
+}
+
+function openDrawer(){document.getElementById('drawerOverlay').classList.add('open');document.getElementById('drawer').classList.add('open')}
+function closeDrawer(){document.getElementById('drawerOverlay').classList.remove('open');document.getElementById('drawer').classList.remove('open')}
+
+// ── REG MODAL ──
+function openRegModal(){
+  closeDrawer();
+  const items=COURSES.filter(c=>cart.includes(c.id));
+  const tc=items.reduce((a,c)=>a+c.credits,0);
+  const tf=items.reduce((a,c)=>a+c.fee,0);
+  document.getElementById('mContent').innerHTML=`
+    <div class="modal-head">
+      <div class="m-icon">📋</div>
+      <div class="modal-head-info"><h3>Confirm Registration</h3><p>Review courses and complete your details</p></div>
+    </div>
+    <div class="modal-body">
+      ${items.map(c=>`<div class="mci"><div class="mci-dot"></div><span class="mci-icon">${c.icon}</span><div class="mci-title">${c.title}</div><span class="mci-cr">${c.credits} cr</span><span class="mci-fee">₹${c.fee.toLocaleString()}</span></div>`).join('')}
+      <div class="modal-total"><div class="mt-label">${items.length} courses · ${tc} credits total</div><div class="mt-value">₹${tf.toLocaleString()}</div></div>
+      <div class="mf-sep">
+        <div class="mf-title">Student Details</div>
+        <div class="mf-group"><label>Full Name</label><input type="text" id="mfName" value="${session.name||''}" readonly/></div>
+        <div class="mf-row">
+          <div class="mf-group"><label>Student ID</label><input type="text" id="mfSid" value="${session.student_id||''}" readonly/></div>
+          <div class="mf-group"><label>Email</label><input type="email" id="mfEmail" value="${session.email||''}" placeholder="you@college.edu"/><div class="mf-err" id="mfEE"></div></div>
+        </div>
+        <div class="mf-row">
+          <div class="mf-group"><label>Department</label>
+            <select id="mfDept" style="padding:10px 14px">
+              ${['','Computer Science','Information Technology','Electronics','Mechanical','Mathematics'].map(d=>`<option value="${d}" ${session.department===d?'selected':''}>${d||'Select…'}</option>`).join('')}
+            </select><div class="mf-err" id="mfED"></div>
+          </div>
+          <div class="mf-group"><label>Year</label>
+            <select id="mfYear" style="padding:10px 14px">
+              ${['','1st Year','2nd Year','3rd Year','4th Year'].map(y=>`<option value="${y}" ${session.year===y?'selected':''}>${y||'Select…'}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-confirm" id="confirmBtn" onclick="doConfirmReg()"><span id="cbText">Register Now</span></button>
+      </div>
+    </div>`;
+  document.getElementById('mOverlay').classList.add('open');
+}
+
+function closeModal(){document.getElementById('mOverlay').classList.remove('open')}
+
+function doConfirmReg(){
+  const email=document.getElementById('mfEmail').value.trim();
+  const dept=document.getElementById('mfDept').value;
+  let ok=true;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){document.getElementById('mfEE').textContent='Valid email required';ok=false;}
+  else document.getElementById('mfEE').textContent='';
+  if(!dept){document.getElementById('mfED').textContent='Department required';ok=false;}
+  else document.getElementById('mfED').textContent='';
+  if(!ok)return;
+  const btn=document.getElementById('confirmBtn');
+  btn.disabled=true;btn.innerHTML='<div class="spinner"></div>';
+  const payload={name:session.name,email,student_id:session.student_id,department:dept,year:document.getElementById('mfYear').value,course_ids:cart};
+  fetch('http://localhost:5000/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(r=>r.json()).then(d=>finaliseReg(d))
+    .catch(()=>{
+      const regId='REG-'+Math.random().toString(36).slice(2,10).toUpperCase();
+      const items=COURSES.filter(c=>cart.includes(c.id));
+      finaliseReg({registration_id:regId,courses:items.map(c=>({id:c.id,title:c.title,credits:c.credits,fee:c.fee})),total_fee:items.reduce((a,c)=>a+c.fee,0)});
+    });
+}
+
+function finaliseReg(data){
+  const regRecord={registration_id:data.registration_id,registered_at:new Date().toISOString(),courses:data.courses};
+  session.registrations.push(regRecord);
+  // persist
+  const students=JSON.parse(localStorage.getItem('ch_students')||'{}');
+  if(students[session.student_id]){students[session.student_id].registrations=session.registrations;localStorage.setItem('ch_students',JSON.stringify(students));}
+  localStorage.setItem('ch_session',JSON.stringify(session));
+  cart=[];updateCartUI();refreshStats();filterCourses();
+  const tf=data.courses.reduce((a,c)=>a+c.fee,0);
+  document.getElementById('mContent').innerHTML=`
+    <div class="success-body">
+      <div class="success-anim">🎉</div>
+      <h2>You're Registered!</h2>
+      <p>Your courses are confirmed for this semester.</p>
+      <div class="reg-ref-pill">${data.registration_id}</div>
+      <div class="success-course-list">
+        ${data.courses.map(c=>`<div class="scl-row"><span>${c.title}</span><span style="color:var(--accent3)">${c.credits} cr</span></div>`).join('')}
+        <div class="scl-row" style="font-weight:700;margin-top:6px"><span>Total Fee</span><span style="color:var(--accent);font-family:'Clash Display',sans-serif">₹${tf.toLocaleString()}</span></div>
+      </div>
+      <button class="success-nav-btn" onclick="closeModal();showPage('mycourses')">View My Courses →</button>
+    </div>`;
+}
+
+// ── MY COURSES ──
+function renderMyCourses(){
+  const regs=session.registrations||[];
+  const tCourses=regs.reduce((a,r)=>a+r.courses.length,0);
+  const tCredits=regs.reduce((a,r)=>a+r.courses.reduce((b,c)=>b+c.credits,0),0);
+  const tFee=regs.reduce((a,r)=>a+r.courses.reduce((b,c)=>b+c.fee,0),0);
+  document.getElementById('mySubtitle').textContent=tCourses>0?`${tCourses} courses enrolled · ${tCredits} credits`:'No registrations yet';
+  document.getElementById('creditCardsRow').innerHTML=`
+    <div class="cc"><div class="cc-lbl">Registrations</div><div class="cc-val" style="color:var(--accent)">${regs.length}</div><div class="cc-sub">All time</div></div>
+    <div class="cc"><div class="cc-lbl">Courses</div><div class="cc-val" style="color:var(--accent3)">${tCourses}</div><div class="cc-sub">Enrolled</div></div>
+    <div class="cc"><div class="cc-lbl">Credits</div><div class="cc-val" style="color:var(--accent4)">${tCredits}</div><div class="cc-sub">Total earned</div></div>
+    <div class="cc"><div class="cc-lbl">Fees Paid</div><div class="cc-val" style="color:var(--accent2);font-size:22px">₹${(tFee/1000).toFixed(1)}k</div><div class="cc-sub">Total</div></div>`;
+  const el=document.getElementById('regListEl');
+  if(!regs.length){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📚</div><h3>No courses yet</h3><p>You haven't registered for any courses this semester. Browse the catalogue to get started.</p><button class="goto-cat" onclick="showPage('catalog')">Browse Catalogue →</button></div>`;
+    return;
+  }
+  el.innerHTML=regs.slice().reverse().map(reg=>{
+    const rC=reg.courses.reduce((a,c)=>a+c.credits,0);
+    const rF=reg.courses.reduce((a,c)=>a+c.fee,0);
+    const rDate=new Date(reg.registered_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+    return `<div class="reg-card">
+      <div class="reg-head">
+        <div><div class="reg-id-text">${reg.registration_id}</div><div class="reg-date-text">Registered ${rDate}</div></div>
+        <div class="reg-badge">✓ Active</div>
+      </div>
+      <div class="reg-courses-list">
+        ${reg.courses.map(c=>{const cd=COURSES.find(x=>x.id===c.id)||{};return `<div class="rc-row"><div class="rc-dot" style="background:${CA[cd.cat]||'var(--accent)'}"></div><span class="rc-icon">${cd.icon||'📖'}</span><div class="rc-title">${c.title}</div><span class="rc-credits">${c.credits} cr</span><span class="rc-fee">₹${c.fee.toLocaleString()}</span></div>`;}).join('')}
+      </div>
+      <div class="reg-foot"><span>${reg.courses.length} courses · ${rC} credits</span><span>Total: <strong>₹${rF.toLocaleString()}</strong></span></div>
+    </div>`;
+  }).join('');
+}
+
+// ── PROFILE ──
+function renderProfile(){
+  const s=session;
+  const regs=s.registrations||[];
+  const tC=regs.reduce((a,r)=>a+r.courses.length,0);
+  const tCr=regs.reduce((a,r)=>a+r.courses.reduce((b,c)=>b+c.credits,0),0);
+  const tF=regs.reduce((a,r)=>a+r.courses.reduce((b,c)=>b+c.fee,0),0);
+  const init=s.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('pAvatar').textContent=init;
+  document.getElementById('pName').textContent=s.name;
+  document.getElementById('pId').textContent=s.student_id;
+  document.getElementById('pDept').textContent=s.department||'—';
+  document.getElementById('pYear').textContent=s.year||'—';
+  document.getElementById('pdName').textContent=s.name;
+  document.getElementById('pdEmail').textContent=s.email||'—';
+  document.getElementById('pdSid').textContent=s.student_id;
+  document.getElementById('pdDept').textContent=s.department||'—';
+  document.getElementById('pdYear').textContent=s.year||'—';
+  document.getElementById('pdRegs').textContent=regs.length;
+  document.getElementById('pdCourses').textContent=tC;
+  document.getElementById('pdCredits').textContent=tCr;
+  document.getElementById('pdFees').textContent='₹'+tF.toLocaleString();
+  document.getElementById('pdSince').textContent=new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+}
+
+// ── TOAST ──
+let toastT;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  t.className=`toast ${type}`;
+  t.innerHTML=`<span>${icons[type]||''}</span><span>${msg}</span>`;
+  t.classList.add('show');clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── INIT ──
+loadSession();
+filterCourses();
+</script>
+</body>
+</html>

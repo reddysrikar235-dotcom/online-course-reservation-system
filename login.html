@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CourseHub — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05070f;--surface:#0d1021;--surface2:#131628;
+  --border:#1e2238;--border2:#252a45;
+  --accent:#5c6ef8;--accent2:#f85c8a;--accent3:#5cf8c8;
+  --text:#edf0ff;--muted:#6b7199;--muted2:#8b91b8;
+}
+html,body{height:100%;overflow:hidden}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Cabinet Grotesk',sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+
+/* animated grid background */
+.bg-grid{
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(92,110,248,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(92,110,248,.06) 1px,transparent 1px);
+  background-size:40px 40px;
+  animation:gridMove 20s linear infinite;
+}
+@keyframes gridMove{from{background-position:0 0}to{background-position:40px 40px}}
+
+/* orbs */
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;animation:float 8s ease-in-out infinite}
+.orb1{width:400px;height:400px;background:rgba(92,110,248,.15);top:-100px;right:-100px;animation-delay:0s}
+.orb2{width:300px;height:300px;background:rgba(248,92,138,.1);bottom:-80px;left:-80px;animation-delay:-4s}
+.orb3{width:200px;height:200px;background:rgba(92,248,200,.08);top:50%;left:50%;animation-delay:-2s}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+
+/* split layout */
+.split{
+  display:grid;grid-template-columns:1fr 1fr;
+  width:960px;min-height:580px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px;overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.6);
+  position:relative;z-index:1;
+  animation:slideUp .6s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+
+/* LEFT PANEL */
+.left-panel{
+  background:linear-gradient(135deg,#0a0d1f 0%,#111428 100%);
+  padding:52px 48px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.left-panel::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 50%,rgba(92,110,248,.2) 0%,transparent 60%);
+}
+.brand{position:relative;z-index:1}
+.brand-logo{
+  font-family:'Clash Display',sans-serif;
+  font-size:28px;font-weight:700;letter-spacing:-1px;
+  display:flex;align-items:center;gap:10px;margin-bottom:48px;
+}
+.brand-logo .dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--accent);box-shadow:0 0 12px var(--accent);
+}
+.left-tagline{
+  font-family:'Clash Display',sans-serif;
+  font-size:38px;font-weight:600;line-height:1.15;
+  letter-spacing:-1.5px;margin-bottom:20px;
+  position:relative;z-index:1;
+}
+.left-tagline em{font-style:normal;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.left-sub{color:var(--muted2);font-size:15px;line-height:1.6;position:relative;z-index:1}
+
+.feature-list{position:relative;z-index:1;display:flex;flex-direction:column;gap:14px}
+.feature{display:flex;align-items:center;gap:14px}
+.feature-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(92,110,248,.15);border:1px solid rgba(92,110,248,.3);
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.feature-text{font-size:13px;color:var(--muted2);line-height:1.4}
+.feature-text strong{color:var(--text);display:block;font-size:14px;margin-bottom:2px}
+
+/* floating course card */
+.float-card{
+  position:absolute;bottom:40px;right:-20px;
+  background:rgba(255,255,255,.05);backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 20px;
+  width:200px;animation:floatCard 4s ease-in-out infinite;z-index:2;
+}
+@keyframes floatCard{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(-1deg)}}
+.float-card-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin-bottom:8px}
+.float-card-item{font-size:12px;color:var(--text);padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.float-card-item:last-child{border:none}
+.float-card-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* RIGHT PANEL — form */
+.right-panel{padding:52px 48px;display:flex;flex-direction:column;justify-content:center}
+.form-header{margin-bottom:36px}
+.form-header h2{
+  font-family:'Clash Display',sans-serif;
+  font-size:30px;font-weight:600;letter-spacing:-1px;margin-bottom:8px;
+}
+.form-header p{color:var(--muted);font-size:14px}
+.form-header p a{color:var(--accent);text-decoration:none}
+
+.tab-switch{
+  display:flex;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:4px;gap:4px;margin-bottom:28px;
+}
+.tab-btn{
+  flex:1;padding:9px;border:none;background:transparent;
+  color:var(--muted);font-family:'Cabinet Grotesk',sans-serif;
+  font-size:14px;font-weight:500;border-radius:7px;cursor:pointer;transition:all .2s;
+}
+.tab-btn.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+
+.form-group{margin-bottom:18px;position:relative}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.input-wrap{position:relative}
+.input-wrap .i-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:15px;pointer-events:none;
+}
+input[type=text],input[type=email],input[type=password],input[type=tel],select{
+  width:100%;background:var(--surface2);border:1.5px solid var(--border2);
+  color:var(--text);font-family:'Cabinet Grotesk',sans-serif;
+  font-size:15px;padding:12px 14px 12px 42px;border-radius:10px;outline:none;
+  transition:border-color .2s,box-shadow .2s;appearance:none;
+}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92,110,248,.15)}
+input::placeholder{color:var(--muted)}
+.input-err{border-color:var(--accent2)!important}
+.err-msg{font-size:11px;color:var(--accent2);margin-top:5px}
+
+.pass-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;
+}
+
+.forgot{display:block;text-align:right;font-size:12px;color:var(--muted);text-decoration:none;margin-top:-10px;margin-bottom:22px}
+.forgot:hover{color:var(--accent)}
+
+.submit-btn{
+  width:100%;background:var(--accent);border:none;color:#fff;
+  font-family:'Clash Display',sans-serif;font-size:16px;font-weight:600;
+  padding:14px;border-radius:10px;cursor:pointer;
+  transition:all .25s;display:flex;align-items:center;justify-content:center;gap:8px;
+  letter-spacing:-.3px;
+}
+.submit-btn:hover{background:#6d7ef9;transform:translateY(-2px);box-shadow:0 12px 32px rgba(92,110,248,.35)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.demo-login{
+  background:var(--surface2);border:1px solid var(--border2);color:var(--muted2);
+  font-family:'Cabinet Grotesk',sans-serif;font-size:13px;
+  padding:10px 16px;border-radius:8px;cursor:pointer;transition:all .2s;width:100%;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.demo-login:hover{border-color:var(--accent);color:var(--text)}
+
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* register-specific */
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+select option{background:var(--surface2)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--surface2);border:1px solid var(--border2);
+  padding:12px 22px;border-radius:12px;font-size:14px;
+  opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);z-index:999;
+  white-space:nowrap;display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{border-color:var(--accent3);color:var(--accent3)}
+.toast.error{border-color:var(--accent2);color:var(--accent2)}
+
+@media(max-width:760px){
+  body{overflow:auto;align-items:flex-start;padding:20px}
+  .split{grid-template-columns:1fr;width:100%;min-height:auto}
+  .left-panel{display:none}
+  .right-panel{padding:36px 28px}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="split">
+  <!-- LEFT -->
+  <div class="left-panel">
+    <div>
+      <div class="brand">
+        <div class="brand-logo"><div class="dot"></div>CourseHub</div>
+        <div class="left-tagline">Your semester,<br>your <em>rules.</em></div>
+        <p class="left-sub" style="margin-bottom:36px">Register for courses, track credits, and manage your academic journey — all in one place.</p>
+      </div>
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-icon">📚</div>
+          <div class="feature-text"><strong>48+ Courses</strong>Across CS, AI, Math, Data Science & Web Dev</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-text"><strong>Instant Registration</strong>Real-time seat checks, instant confirmation</div>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📊</div>
+          <div class="feature-text"><strong>Track Your Progress</strong>Credits, fees, and schedule at a glance</div>
+        </div>
+      </div>
+    </div>
+    <div class="float-card">
+      <div class="float-card-title">Trending Now</div>
+      <div class="float-card-item"><span class="float-card-dot" style="background:#5c6ef8"></span>Machine Learning</div>
+      <div class="float-card-item"><span class="float-card-dot" style="background:#5cf8c8"></span>Data Engineering</div>
+      <div class="float-card-item"><span class="float-card-dot" style="background:#f85c8a"></span>Full-Stack Dev</div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-panel">
+    <div class="form-header">
+      <h2 id="formTitle">Welcome back</h2>
+      <p id="formSub">Sign in to access your courses</p>
+    </div>
+
+    <div class="tab-switch">
+      <button class="tab-btn active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="tab-btn" id="tabRegister" onclick="switchTab('register')">Create Account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Student ID</label>
+        <div class="input-wrap">
+          <span class="i-icon">🎓</span>
+          <input type="text" id="lStudentId" placeholder="e.g. CS22B1001" autocomplete="username"/>
+        </div>
+        <div class="err-msg" id="lErrId"></div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="i-icon">🔒</span>
+          <input type="password" id="lPassword" placeholder="Enter your password" autocomplete="current-password"/>
+          <button class="pass-toggle" type="button" onclick="togglePass('lPassword',this)">👁</button>
+        </div>
+        <div class="err-msg" id="lErrPass"></div>
+      </div>
+      <a href="#" class="forgot">Forgot password?</a>
+      <button class="submit-btn" id="loginBtn" onclick="doLogin()">
+        <span id="loginBtnText">Sign In</span>
+      </button>
+      <div class="divider">or</div>
+      <button class="demo-login" onclick="demoLogin()">⚡ Sign in with demo account</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <span class="i-icon">👤</span>
+          <input type="text" id="rName" placeholder="Arjun Sharma"/>
+        </div>
+        <div class="err-msg" id="rErrName"></div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Student ID</label>
+          <div class="input-wrap">
+            <span class="i-icon">🎓</span>
+            <input type="text" id="rStudentId" placeholder="CS22B1001"/>
+          </div>
+          <div class="err-msg" id="rErrId"></div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <div class="input-wrap">
+            <span class="i-icon">✉️</span>
+            <input type="email" id="rEmail" placeholder="you@college.edu"/>
+          </div>
+          <div class="err-msg" id="rErrEmail"></div>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label>Department</label>
+          <div class="input-wrap">
+            <span class="i-icon">🏛</span>
+            <select id="rDept" style="padding-left:42px">
+              <option value="">Select…</option>
+              <option>Computer Science</option>
+              <option>Information Technology</option>
+              <option>Electronics</option>
+              <option>Mechanical</option>
+              <option>Mathematics</option>
+            </select>
+          </div>
+          <div class="err-msg" id="rErrDept"></div>
+        </div>
+        <div class="form-group">
+          <label>Year</label>
+          <div class="input-wrap">
+            <span class="i-icon">📅</span>
+            <select id="rYear" style="padding-left:42px">
+              <option value="">Select…</option>
+              <option>1st Year</option><option>2nd Year</option>
+              <option>3rd Year</option><option>4th Year</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="i-icon">🔒</span>
+          <input type="password" id="rPassword" placeholder="Min. 6 characters"/>
+          <button class="pass-toggle" type="button" onclick="togglePass('rPassword',this)">👁</button>
+        </div>
+        <div class="err-msg" id="rErrPass"></div>
+      </div>
+      <button class="submit-btn" id="registerBtn" onclick="doRegister()">
+        <span id="registerBtnText">Create Account</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Persistent mock student DB (localStorage) ──
+function getStudents(){return JSON.parse(localStorage.getItem('ch_students')||'{}');}
+function saveStudents(s){localStorage.setItem('ch_students',JSON.stringify(s));}
+
+// Seed demo account
+(function(){
+  const s=getStudents();
+  if(!s['DEMO001']){
+    s['DEMO001']={
+      name:'Demo Student',email:'demo@college.edu',
+      password:'demo123',department:'Computer Science',year:'2nd Year',
+      registrations:[]
+    };
+    saveStudents(s);
+  }
+})();
+
+function switchTab(t){
+  const isLogin=t==='login';
+  document.getElementById('loginForm').style.display=isLogin?'':'none';
+  document.getElementById('registerForm').style.display=isLogin?'none':'';
+  document.getElementById('tabLogin').classList.toggle('active',isLogin);
+  document.getElementById('tabRegister').classList.toggle('active',!isLogin);
+  document.getElementById('formTitle').textContent=isLogin?'Welcome back':'Create account';
+  document.getElementById('formSub').textContent=isLogin?'Sign in to access your courses':'Join CourseHub today — it\'s free';
+}
+
+function togglePass(id,btn){
+  const el=document.getElementById(id);
+  el.type=el.type==='password'?'text':'password';
+  btn.textContent=el.type==='password'?'👁':'🙈';
+}
+
+function doLogin(){
+  const sid=document.getElementById('lStudentId').value.trim().toUpperCase();
+  const pass=document.getElementById('lPassword').value;
+  let ok=true;
+  if(!sid){document.getElementById('lErrId').textContent='Student ID required';document.getElementById('lStudentId').classList.add('input-err');ok=false;}
+  else{document.getElementById('lErrId').textContent='';document.getElementById('lStudentId').classList.remove('input-err');}
+  if(!pass){document.getElementById('lErrPass').textContent='Password required';document.getElementById('lPassword').classList.add('input-err');ok=false;}
+  else{document.getElementById('lErrPass').textContent='';document.getElementById('lPassword').classList.remove('input-err');}
+  if(!ok)return;
+
+  const students=getStudents();
+  const student=students[sid];
+  if(!student||student.password!==pass){
+    showToast('Invalid Student ID or password','error');
+    document.getElementById('lPassword').classList.add('input-err');
+    return;
+  }
+  localStorage.setItem('ch_session',JSON.stringify({student_id:sid,...student}));
+  const btn=document.getElementById('loginBtn');
+  btn.disabled=true;
+  btn.innerHTML=`<div class="spinner"></div><span>Signing in…</span>`;
+  setTimeout(()=>window.location.href='index.html',900);
+}
+
+function doRegister(){
+  const name=document.getElementById('rName').value.trim();
+  const sid=document.getElementById('rStudentId').value.trim().toUpperCase();
+  const email=document.getElementById('rEmail').value.trim();
+  const dept=document.getElementById('rDept').value;
+  const year=document.getElementById('rYear').value;
+  const pass=document.getElementById('rPassword').value;
+
+  let ok=true;
+  const checks=[
+    ['rName','rErrName',name.length>=2,'Full name required'],
+    ['rStudentId','rErrId',sid.length>=4,'Valid student ID required'],
+    ['rEmail','rErrEmail',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),'Valid email required'],
+    ['rDept','rErrDept',dept!=='','Department required'],
+    ['rPassword','rErrPass',pass.length>=6,'Min. 6 characters'],
+  ];
+  checks.forEach(([inId,errId,valid,msg])=>{
+    document.getElementById(inId).classList.toggle('input-err',!valid);
+    document.getElementById(errId).textContent=valid?'':msg;
+    if(!valid)ok=false;
+  });
+  if(!ok)return;
+
+  const students=getStudents();
+  if(students[sid]){showToast('Student ID already registered','error');return;}
+
+  students[sid]={name,email,password:pass,department:dept,year:year||'',registrations:[]};
+  saveStudents(students);
+  localStorage.setItem('ch_session',JSON.stringify({student_id:sid,name,email,department:dept,year:year||'',registrations:[]}));
+
+  const btn=document.getElementById('registerBtn');
+  btn.disabled=true;btn.innerHTML=`<div class="spinner"></div><span>Creating account…</span>`;
+  showToast('Account created!','success');
+  setTimeout(()=>window.location.href='index.html',1000);
+}
+
+function demoLogin(){
+  localStorage.setItem('ch_session',JSON.stringify({student_id:'DEMO001',name:'Demo Student',email:'demo@college.edu',department:'Computer Science',year:'2nd Year',registrations:[]}));
+  showToast('Signing in as Demo Student…','success');
+  setTimeout(()=>window.location.href='index.html',900);
+}
+
+let toastT;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.className=`toast ${type}`;
+  t.innerHTML=(type==='success'?'✅ ':'❌ ')+msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// redirect if already logged in
+if(localStorage.getItem('ch_session'))window.location.href='index.html';
+</script>
+</body>
+</html>
